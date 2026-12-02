@@ -439,6 +439,11 @@ function build(): Command {
     .option('--start-date <yyyy-mm-dd>', 'Start date')
     .option('--due-date <yyyy-mm-dd>', 'Due date')
     .option('--estimated-hours <n>', 'Estimated hours', Number)
+    .option('--fixed-version-id <n>', 'Target version (sprint) id', intArg)
+    .option('--copy-from <id>', "Copy an existing issue (Redmine's Copy); fields given here override the copied ones", intArg)
+    .option('--link-copy', 'With --copy-from: link the new issue "Copied from" the source (shows in both Related sections)')
+    .option('--copy-attachments', 'With --copy-from: copy the attachments')
+    .option('--copy-subtasks', 'With --copy-from: copy the subtasks')
     .option(
       '--cf <kv>',
       'Custom-field setter, repeatable. Form: <name-or-id>=<value>. e.g. --cf "Tester=Alex Biju" or --cf 88=42. Prefix `raw:` to force a literal string, `id:` for an explicit id.',

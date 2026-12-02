@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import { runCommand, type CommandFn, type CommandResult, type GlobalFlags, dryRunPreview, type DryRunPreview } from '../../foundation/run';
 import { openSession } from '../../foundation/session';
-import { createIssue } from '../../api/issues';
+import { createIssue, toIssueCreateRequest } from '../../api/issues';
 import { resolveProjectRef } from '../../api/projects';
 import { resolveUserId } from '../../api/users';
 import { resolveCustomFieldPairs, type ResolvedCustomField } from '../../foundation/cf-resolver';
@@ -43,6 +43,14 @@ export interface IssueCreateFlags extends GlobalFlags {
   startDate?: string;
   dueDate?: string;
   estimatedHours?: number;
+  /** Target version (sprint) id. */
+  fixedVersionId?: number;
+  /** Copy an existing issue (Redmine's "Copy"): the fields given here override the copied ones. */
+  copyFrom?: number;
+  /** With --copy-from: make the new issue "Copied from" the source (shows in both Related sections). */
+  linkCopy?: boolean;
+  copyAttachments?: boolean;
+  copySubtasks?: boolean;
   /**
    * Custom-field setter, repeatable. Same `<name-or-id>=<value>` form
    * as `issue edit`; values that look like names are resolved against
@@ -71,6 +79,14 @@ const cmd: CommandFn<RedmineIssue | DryRunPreview> = async (flags): Promise<Comm
     throw new ValidationError(
       'Pass either --assignee (name/login) or --assignee-id (number), not both.',
       ERROR_CODES.VALIDATION_BAD_VALUE,
+    );
+  }
+
+  if (flgs.copyFrom === undefined && (flgs.linkCopy || flgs.copyAttachments || flgs.copySubtasks)) {
+    throw new ValidationError(
+      '--link-copy, --copy-attachments and --copy-subtasks need --copy-from.',
+      ERROR_CODES.VALIDATION_BAD_VALUE,
+      'Pass `--copy-from <issue id>`.',
     );
   }
 
@@ -114,32 +130,20 @@ const cmd: CommandFn<RedmineIssue | DryRunPreview> = async (flags): Promise<Comm
     startDate: flgs.startDate,
     dueDate: flgs.dueDate,
     estimatedHours: flgs.estimatedHours,
+    fixedVersionId: flgs.fixedVersionId,
+    ...(flgs.copyFrom !== undefined
+      ? { copy: { from: flgs.copyFrom, link: flgs.linkCopy, attachments: flgs.copyAttachments, subtasks: flgs.copySubtasks } }
+      : {}),
     ...(apply.customFields.length > 0
       ? { customFields: apply.customFields }
       : {}),
   };
 
   if (flags.dryRun) {
-    const body: Record<string, unknown> = {
-      project_id: createInput.projectId,
-      subject: createInput.subject,
-    };
-    if (createInput.description !== undefined) body.description = createInput.description;
-    if (createInput.trackerId !== undefined) body.tracker_id = createInput.trackerId;
-    if (createInput.statusId !== undefined) body.status_id = createInput.statusId;
-    if (createInput.priorityId !== undefined) body.priority_id = createInput.priorityId;
-    if (createInput.assignedToId !== undefined) body.assigned_to_id = createInput.assignedToId;
-    if (createInput.parentIssueId !== undefined) body.parent_issue_id = createInput.parentIssueId;
-    if (createInput.startDate !== undefined) body.start_date = createInput.startDate;
-    if (createInput.dueDate !== undefined) body.due_date = createInput.dueDate;
-    if (createInput.estimatedHours !== undefined) body.estimated_hours = createInput.estimatedHours;
-    if (apply.customFields.length > 0) {
-      body.custom_fields = apply.customFields;
-    }
     const preview = dryRunPreview({
       method: 'POST',
       path: REDMINE_PATHS.ISSUES,
-      payload: { issue: body },
+      payload: toIssueCreateRequest(createInput),
       resolved: {
         project: { id: projectRef.id, name: projectRef.name, identifier: projectRef.identifier },
         ...(assignedToId !== undefined ? { assignee: { id: assignedToId, query: flgs.assignee ?? null } } : {}),
