@@ -1166,6 +1166,19 @@ Finds your **Adhoc issue for the current sprint** (Support tracker, `Adhoc Sprin
 then logs the time on it with `--note` as the entry's comment. Run without `--spent` just to get the issue. The current
 sprint is the open one whose name-dates contain today; pass `--sprint` to override. `lwcyl issue adhoc` finds the same issue.
 
+### "I need to rework an issue from an older sprint"
+
+```
+lwr issue rework 127953 --spent 1h --note "fix the rest" --close
+```
+
+Time counts toward the sprint of the issue's target version, so rework on an older-sprint issue goes on a **copy in the
+current sprint**: Redmine's Copy (linked "Copied from" the source, attachments copied), titled
+`#support SprintNNN (dates) <source title>`, Support tracker, you as assignee and Developer, estimate cleared. An earlier
+copy already in that sprint is reused, never duplicated. `--spent` logs time on the copy (activity default "Bug fixing"),
+`--close` closes it. Errors if the issue is already in the target sprint. `--dry-run` shows the copy that would be made.
+`lwcyl issue rework` does the same.
+
 ### "Who is X?" / "What is the id of project Y?"
 
 ```

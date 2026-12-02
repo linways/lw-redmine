@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`issue rework <id>`** — rework on an older-sprint issue goes on a copy in the current sprint (time counts toward the
+  sprint of the issue's target version): Redmine's Copy linked "Copied from" the source, attachments copied, titled
+  `#support SprintNNN (dates) <source title>`, Support tracker, you as assignee and Developer, estimate cleared. An
+  earlier copy already in that sprint is reused. `--spent/--activity/--note` log time on it, `--close` closes it.
+  Same rules as `lwcyl issue rework` (which still calls `lwr` for the copy).
+
 ## [0.3.0] — 2026-12-02
 
 ### Added
