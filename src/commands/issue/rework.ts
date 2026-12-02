@@ -3,7 +3,7 @@
  *
  * Time counts toward the sprint of an issue's target version, so rework on an issue from an older sprint needs an
  * issue in the CURRENT sprint. This makes it: Redmine's own Copy (linked "Copied from" the source, attachments
- * copied), titled `#support SprintNNN (dates) <source title>`, Support tracker, you as assignee and Developer, target
+ * copied), titled `#support #<source id> SprintNNN (dates) <source title>`, Support tracker, you as assignee and Developer, target
  * version = the current sprint, estimate cleared. An earlier copy already in that sprint is reused instead of making
  * a second one. `--spent` logs time on the copy, `--close` closes it. Shares its rules with `lwcyl issue rework`.
  */
@@ -26,15 +26,16 @@ const REWORK = {
   trackerId: 3,
   developerFieldId: 79,
   prefix: '#support',
-  titleTemplate: '#support {sprint} ({dates}) {title}',
+  titleTemplate: '#support #{id} {sprint} ({dates}) {title}',
   activity: 'Bug fixing',
   closeStatus: 'Closed',
   utcOffsetMinutes: 330,
 };
 
-/** The copy's title: prefix, sprint, its dates (two sprints can share a number), then the source title. */
-export function reworkTitle(sprintName: string, sourceTitle: string): string {
+/** The copy's title: prefix, the source's id, sprint, its dates (two sprints can share a number), then the source title. */
+export function reworkTitle(sourceId: number, sprintName: string, sourceTitle: string): string {
   return REWORK.titleTemplate
+    .replace('{id}', String(sourceId))
     .replace('{sprint}', sprintShortName(sprintName))
     .replace('{dates}', sprintDates(sprintName))
     .replace('{title}', stripReworkPrefix(sourceTitle))
@@ -44,13 +45,13 @@ export function reworkTitle(sprintName: string, sourceTitle: string): string {
 }
 
 /**
- * The source title without a previous rework prefix (`#support Sprint120 (Nov02 - Nov07) …`, or the older
+ * The source title without a previous rework prefix (`#support #127953 Sprint120 (Nov02 - Nov07) …`, or the older
  * `#support Sprint120 …`), so titles never pile up. The title's own parentheses stay.
  */
 export function stripReworkPrefix(title: string): string {
   const t = title.trim();
   if (!t.startsWith(REWORK.prefix)) return t;
-  const rest = t.slice(REWORK.prefix.length).trimStart();
+  const rest = t.slice(REWORK.prefix.length).trimStart().replace(/^#\d+\s*/, '');
   const [first = '', ...tail] = rest.split(' ');
   if (!first.toLowerCase().startsWith('sprint') || tail.length === 0) return rest;
   const after = tail.join(' ').trimStart();
@@ -124,7 +125,7 @@ const cmd: CommandFn<ReworkResult | DryRunPreview> = async (flags): Promise<Comm
     }
   }
 
-  const title = reworkTitle(sprint.name, source.subject);
+  const title = reworkTitle(sourceId, sprint.name, source.subject);
   const input: CreateIssueInput = {
     projectId,
     subject: title,

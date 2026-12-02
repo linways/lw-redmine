@@ -1174,7 +1174,7 @@ lwr issue rework 127953 --spent 1h --note "fix the rest" --close
 
 Time counts toward the sprint of the issue's target version, so rework on an older-sprint issue goes on a **copy in the
 current sprint**: Redmine's Copy (linked "Copied from" the source, attachments copied), titled
-`#support SprintNNN (dates) <source title>`, Support tracker, you as assignee and Developer, estimate cleared. An earlier
+`#support #<source id> SprintNNN (dates) <source title>`, Support tracker, you as assignee and Developer, estimate cleared. An earlier
 copy already in that sprint is reused, never duplicated. `--spent` logs time on the copy (activity default "Bug fixing"),
 `--close` closes it. Errors if the issue is already in the target sprint. `--dry-run` shows the copy that would be made.
 `lwcyl issue rework` does the same.

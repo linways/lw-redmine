@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`issue rework` title carries the source issue's id**: `#support #127953 Sprint123 (Nov30 - Dec05) <source title>`.
+
 ## [0.4.0] — 2026-12-02
 
 ### Added
