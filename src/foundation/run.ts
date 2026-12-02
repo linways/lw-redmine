@@ -214,6 +214,16 @@ function notifyObserver(event: CommandEvent): void {
   }
 }
 
+/**
+ * Exit once stdout has been handed to the OS. Node writes to a pipe asynchronously, so `process.exit()` right
+ * after a large JSON write cuts the output at the pipe buffer (65,536 bytes) — a long issue (many journals)
+ * reached agents as unterminated JSON. Nothing queued → exit at once (also what tests with a mocked stdout see).
+ */
+function exitAfterFlush(code: number): Promise<never> {
+  if (process.stdout.writableLength === 0) return process.exit(code);
+  return new Promise<never>(() => process.stdout.write('', () => process.exit(code)));
+}
+
 export async function runCommand<T>(name: string, flags: GlobalFlags, fn: CommandFn<T>): Promise<never> {
   initLoggerFromFlags({ debug: flags.debug, silent: flags.silent });
   const ctx = resolveOutputContext(flags);
@@ -285,7 +295,7 @@ export async function runCommand<T>(name: string, flags: GlobalFlags, fn: Comman
         result: result && 'json' in result ? result.json : null,
       });
     }
-    process.exit(exitCode);
+    return exitAfterFlush(exitCode);
   } catch (err) {
     const e = asLwrError(err);
     if (ctx.mode === 'json') {
@@ -331,6 +341,6 @@ export async function runCommand<T>(name: string, flags: GlobalFlags, fn: Comman
         error: { code: e.code, message: e.message },
       });
     }
-    process.exit(e.exit);
+    return exitAfterFlush(e.exit);
   }
 }
