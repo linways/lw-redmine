@@ -112,6 +112,8 @@ export const COMMAND_ANNOTATIONS: Record<string, CommandAnnotation> = {
   'issue.view': { safety: 'read', idempotent: true, network: true },
   // POST creates a brand-new issue every call → not idempotent.
   'issue.create': { safety: 'mutate', idempotent: false, network: true },
+  // Reuses this sprint's issue; a retry with --spent posts a second time entry.
+  'issue.adhoc': { safety: 'mutate', idempotent: false, network: true },
   // Not idempotent: a retry with --spent posts a second time entry.
   'issue.edit': { safety: 'mutate', idempotent: false, network: true },
   // Local materialisation; re-runs converge (--force re-downloads).

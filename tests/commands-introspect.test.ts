@@ -68,6 +68,7 @@ function buildMockProgram(): Command {
   issue.command('list').description('list issues').option('--project <id>', 'project');
   issue.command('view <id>').description('view');
   issue.command('create').description('create issue');
+  issue.command('adhoc').description('adhoc issue');
   issue.command('edit <id>').description('edit issue');
   issue.command('fetch <id>').description('fetch');
   issue.command('attach <id> <files...>').description('attach');

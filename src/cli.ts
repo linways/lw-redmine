@@ -24,6 +24,7 @@ import * as projectVersions from './commands/project/versions';
 import * as projectResolve from './commands/project/resolve';
 import * as issueList from './commands/issue/list';
 import * as issueView from './commands/issue/view';
+import * as issueAdhoc from './commands/issue/adhoc';
 import * as issueCreate from './commands/issue/create';
 import * as issueEdit from './commands/issue/edit';
 import * as issueNote from './commands/issue/note';
@@ -452,6 +453,19 @@ function build(): Command {
     .action(async function (this: Command) {
       const opts = this.opts<Record<string, unknown>>();
       await issueCreate.create({ ...pickGlobals(this), ...opts });
+    });
+
+  issue
+    .command('adhoc')
+    .description('Your Adhoc issue for the current sprint (meetings, support, deployments, configurations): find or create it; --spent logs time on it')
+    .option('--project <id>', 'Project id or identifier (default: am)')
+    .option('--sprint <name|id>', 'Sprint (default: the open sprint whose dates contain today)')
+    .option('--spent <duration>', 'Log time on it: 5m, 1h, 1h30m or decimal hours')
+    .option('--activity <name>', 'Activity for the time entry (default: the instance default)')
+    .option('--note <text>', 'What the time was for (the time entry comment)')
+    .action(async function (this: Command) {
+      const opts = this.opts<Record<string, unknown>>();
+      await issueAdhoc.adhoc({ ...pickGlobals(this), ...opts });
     });
 
   issue
