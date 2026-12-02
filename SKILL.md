@@ -1162,7 +1162,7 @@ and subtasks if asked. Fields you pass (`--subject`, `--tracker-id`, `--fixed-ve
 lwr issue adhoc --spent 1h --activity "Discussion / Meetings" --note "QA meeting"
 ```
 
-Finds your **Adhoc issue for the current sprint** (Support tracker, `Adhoc SprintNNN - …`, one per sprint) or creates it,
+Finds your **Adhoc issue for the current sprint** (Support tracker, `Adhoc SprintNNN (dates) - …`, one per sprint) or creates it,
 then logs the time on it with `--note` as the entry's comment. Run without `--spent` just to get the issue. The current
 sprint is the open one whose name-dates contain today; pass `--sprint` to override. `lwcyl issue adhoc` finds the same issue.
 

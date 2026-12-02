@@ -12,7 +12,7 @@ import { openSession } from '../../foundation/session';
 import { createIssue, listIssues, toIssueCreateRequest, type CreateIssueInput } from '../../api/issues';
 import { listVersions, resolveProjectRef, resolveVersionId } from '../../api/projects';
 import { getCurrentUser } from '../../api/users';
-import { currentSprint, sprintShortName, todayIn } from '../../foundation/sprint';
+import { currentSprint, sprintDates, sprintShortName, todayIn } from '../../foundation/sprint';
 import { logSpent, parseSpent, planSpent } from './spent';
 import { writeLine } from '../../foundation/output';
 import { success, dim } from '../../foundation/format';
@@ -27,7 +27,7 @@ import type { RedmineIssue } from '../../api/types';
 const ADHOC = {
   trackerId: 3,
   developerFieldId: 79,
-  titleTemplate: 'Adhoc {sprint} - Meetings, Support, Discussions, Deployments, Configurations',
+  titleTemplate: 'Adhoc {sprint} ({dates}) - Meetings, Support, Discussions, Deployments, Configurations',
   description: '* Meetings\n* Support\n* Discussions\n* Adhoc works\n* Deployments\n* Configurations',
   fields: [
     { id: 2, value: 'ALL' },
@@ -79,7 +79,13 @@ const cmd: CommandFn<AdhocResult | DryRunPreview> = async (flags): Promise<Comma
       'Pass `--sprint <name|id>` (see `lwr project versions`).',
     );
   }
-  const title = ADHOC.titleTemplate.replace('{sprint}', sprintShortName(sprint.name));
+  // two sprints can share a number, so the title carries the dates too
+  const title = ADHOC.titleTemplate
+    .replace('{sprint}', sprintShortName(sprint.name))
+    .replace('{dates}', sprintDates(sprint.name))
+    .replace('()', '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   // yours for this sprint: your Support issues in it (Developer = you), the one titled "Adhoc …"
   const found = await listIssues(session.client, {
