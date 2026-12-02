@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-02
+
 ### Added
 
 - **`issue rework <id>`** — rework on an older-sprint issue goes on a copy in the current sprint (time counts toward the

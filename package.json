@@ -1,6 +1,6 @@
 {
   "name": "@linways/lw-redmine",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "lwr — Redmine CLI for AI agents",
   "author": "Sibin C Baby <sibin@linways.com>",
   "homepage": "https://github.com/linways/lw-redmine#readme",
