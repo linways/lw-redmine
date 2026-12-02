@@ -25,6 +25,7 @@ import * as projectResolve from './commands/project/resolve';
 import * as issueList from './commands/issue/list';
 import * as issueView from './commands/issue/view';
 import * as issueAdhoc from './commands/issue/adhoc';
+import * as issueRework from './commands/issue/rework';
 import * as issueCreate from './commands/issue/create';
 import * as issueEdit from './commands/issue/edit';
 import * as issueNote from './commands/issue/note';
@@ -466,6 +467,19 @@ function build(): Command {
     .action(async function (this: Command) {
       const opts = this.opts<Record<string, unknown>>();
       await issueAdhoc.adhoc({ ...pickGlobals(this), ...opts });
+    });
+
+  issue
+    .command('rework <id>')
+    .description('Rework on an older-sprint issue: copy it into the current sprint (linked "Copied from", titled "#support SprintNNN (dates) …") and work/log time there')
+    .option('--sprint <name|id>', 'Target sprint (default: the open sprint whose dates contain today)')
+    .option('--spent <duration>', 'Log time on the copy: 5m, 1h, 1h30m or decimal hours')
+    .option('--activity <name>', 'Activity for the time entry (default: Bug fixing)')
+    .option('--note <text>', 'What the time was for (the time entry comment)')
+    .option('--close', 'Close the copy afterwards (status Closed)')
+    .action(async function (this: Command, id: string) {
+      const opts = this.opts<Record<string, unknown>>();
+      await issueRework.rework({ ...pickGlobals(this), ...opts, id });
     });
 
   issue

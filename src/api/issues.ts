@@ -171,7 +171,8 @@ export interface CreateIssueInput {
   parentIssueId?: number;
   startDate?: string;
   dueDate?: string;
-  estimatedHours?: number;
+  /** `null` clears it (e.g. the estimate a Copy carries over). */
+  estimatedHours?: number | null;
   doneRatio?: number;
   /** Target version (sprint) id. */
   fixedVersionId?: number;
@@ -204,7 +205,7 @@ export interface UpdateIssueInput {
   parentIssueId?: number | null;
   startDate?: string;
   dueDate?: string;
-  estimatedHours?: number;
+  estimatedHours?: number | null;
   doneRatio?: number;
   notes?: string;
   privateNotes?: boolean;
