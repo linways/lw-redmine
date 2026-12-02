@@ -1156,6 +1156,16 @@ makes the new issue a copy of `<id>`, linked "Copied from" it (both issues show 
 and subtasks if asked. Fields you pass (`--subject`, `--tracker-id`, `--fixed-version-id <sprint id>`, `--assignee`,
 `--cf`…) override the copied ones. Redmine also copies the watchers, who get the usual "issue added" email.
 
+### "Log time for a meeting / support / deployment (no issue of its own)"
+
+```
+lwr issue adhoc --spent 1h --activity "Discussion / Meetings" --note "QA meeting"
+```
+
+Finds your **Adhoc issue for the current sprint** (Support tracker, `Adhoc SprintNNN - …`, one per sprint) or creates it,
+then logs the time on it with `--note` as the entry's comment. Run without `--spent` just to get the issue. The current
+sprint is the open one whose name-dates contain today; pass `--sprint` to override. `lwcyl issue adhoc` finds the same issue.
+
 ### "Who is X?" / "What is the id of project Y?"
 
 ```

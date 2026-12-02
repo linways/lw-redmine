@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`issue adhoc`** — your per-sprint "Adhoc" issue (Support tracker, `Adhoc SprintNNN - Meetings, Support, …`) for
+  time that has no issue of its own: finds yours for the current sprint (the open sprint whose name-dates contain
+  today), creates it when missing, and with `--spent 1h --note "QA meeting"` logs time on it. Shares its find/create
+  rules with `lwcyl issue adhoc`.
 - **`issue create --copy-from <id>`** (with `--link-copy`, `--copy-attachments`, `--copy-subtasks`) — Redmine's own
   "Copy", so the new issue is linked "Copied from" the source (shows in both Related sections), without needing the
   "manage relations" permission. Fields given on the command line override the copied ones.
