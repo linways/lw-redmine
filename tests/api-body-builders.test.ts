@@ -13,6 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   toIssueCreateBody,
+  toIssueCreateRequest,
   toIssueUpdateBody,
   type CreateIssueInput,
   type UpdateIssueInput,
@@ -82,7 +83,7 @@ describe('toIssueUpdateBody', () => {
 
 describe('toIssueCreateBody', () => {
   it('maps every CreateIssueInput field including projectId', () => {
-    const input: Required<Omit<CreateIssueInput, 'customFields'>> = {
+    const input: Required<Omit<CreateIssueInput, 'customFields' | 'copy'>> = {
       projectId: 51,
       subject: 'New issue',
       description: 'Body',
@@ -95,6 +96,7 @@ describe('toIssueCreateBody', () => {
       dueDate: '2026-05-15',
       estimatedHours: 2.5,
       doneRatio: 0,
+      fixedVersionId: 1123,
     };
     expect(toIssueCreateBody(input)).toEqual({
       project_id: 51,
@@ -109,6 +111,7 @@ describe('toIssueCreateBody', () => {
       due_date: '2026-05-15',
       estimated_hours: 2.5,
       done_ratio: 0,
+      fixed_version_id: 1123,
     });
   });
 
@@ -172,5 +175,22 @@ describe('toTimeEntryCreateBody', () => {
       comments: 'Sprint planning',
       user_id: 232,
     });
+  });
+});
+
+describe('toIssueCreateRequest', () => {
+  it('is just { issue } for a plain create', () => {
+    expect(toIssueCreateRequest({ projectId: 51, subject: 'S' })).toEqual({ issue: { project_id: 51, subject: 'S' } });
+  });
+
+  it("sends Redmine's copy params next to the issue, only the ones asked for", () => {
+    const base = { projectId: 51, subject: 'S' };
+    expect(toIssueCreateRequest({ ...base, copy: { from: 127953, link: true, attachments: true } })).toEqual({
+      issue: { project_id: 51, subject: 'S' },
+      copy_from: 127953,
+      link_copy: '1',
+      copy_attachments: '1',
+    });
+    expect(toIssueCreateRequest({ ...base, copy: { from: 1 } })).toEqual({ issue: { project_id: 51, subject: 'S' }, copy_from: 1 });
   });
 });

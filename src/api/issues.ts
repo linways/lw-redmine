@@ -173,14 +173,21 @@ export interface CreateIssueInput {
   dueDate?: string;
   estimatedHours?: number;
   doneRatio?: number;
+  /** Target version (sprint) id. */
+  fixedVersionId?: number;
   customFields?: { id: number; value: string | number | boolean | string[] }[];
+  /**
+   * Redmine's own "Copy" (the copy form's options). Sent as top-level params next to `issue`;
+   * `link` makes the new issue "Copied from" the source, which needs no relation permission.
+   */
+  copy?: { from: number | string; link?: boolean; attachments?: boolean; subtasks?: boolean };
 }
 
 export async function createIssue(
   client: RedmineClient,
   input: CreateIssueInput,
 ): Promise<RedmineIssue> {
-  const body = { issue: toIssueCreateBody(input) };
+  const body = toIssueCreateRequest(input);
   return http(async () => {
     const res = await client.post<{ issue: RedmineIssue }>(REDMINE_PATHS.ISSUES, body);
     return normaliseIssue(res.data.issue);
@@ -345,7 +352,7 @@ const UPDATE_ISSUE_FIELDS: Record<Exclude<keyof UpdateIssueInput, 'customFields'
   privateNotes: 'private_notes',
 };
 
-const CREATE_ISSUE_FIELDS: Record<Exclude<keyof CreateIssueInput, 'customFields'>, string> = {
+const CREATE_ISSUE_FIELDS: Record<Exclude<keyof CreateIssueInput, 'customFields' | 'copy'>, string> = {
   projectId: 'project_id',
   subject: 'subject',
   description: 'description',
@@ -358,6 +365,7 @@ const CREATE_ISSUE_FIELDS: Record<Exclude<keyof CreateIssueInput, 'customFields'
   dueDate: 'due_date',
   estimatedHours: 'estimated_hours',
   doneRatio: 'done_ratio',
+  fixedVersionId: 'fixed_version_id',
 };
 
 /**
@@ -386,6 +394,22 @@ export function toIssueCreateBody(input: CreateIssueInput): Record<string, unkno
   }
   if (input.customFields && input.customFields.length > 0) {
     out.custom_fields = input.customFields.map(cf => ({ id: cf.id, value: cf.value }));
+  }
+  return out;
+}
+
+/**
+ * The full POST /issues.json body: `{ issue }` plus, for a copy, the top-level params Redmine's copy form sends.
+ * Redmine reads `link_copy` as "1" (when its setting is "ask") and the other two by presence.
+ * Exported so the dry-run preview shows exactly what is sent.
+ */
+export function toIssueCreateRequest(input: CreateIssueInput): Record<string, unknown> {
+  const out: Record<string, unknown> = { issue: toIssueCreateBody(input) };
+  if (input.copy) {
+    out.copy_from = input.copy.from;
+    if (input.copy.link) out.link_copy = '1';
+    if (input.copy.attachments) out.copy_attachments = '1';
+    if (input.copy.subtasks) out.copy_subtasks = '1';
   }
   return out;
 }

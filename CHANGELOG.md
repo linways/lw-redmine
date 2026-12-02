@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`issue create --copy-from <id>`** (with `--link-copy`, `--copy-attachments`, `--copy-subtasks`) — Redmine's own
+  "Copy", so the new issue is linked "Copied from" the source (shows in both Related sections), without needing the
+  "manage relations" permission. Fields given on the command line override the copied ones.
+- **`issue create --fixed-version-id <n>`** — target version (sprint) at create time.
+
 ## [0.2.0] — 2026-10-14
 
 ### Added

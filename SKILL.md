@@ -1151,6 +1151,11 @@ then `/users.json`, then the manual list — same chain as `issue edit`.
 Pass `--assignee-id <n>` if you already have the numeric id; passing both
 fails with `VALIDATION_BAD_VALUE`.
 
+**Copy an existing issue (Redmine's own Copy)** — `--copy-from <id> --link-copy [--copy-attachments] [--copy-subtasks]`
+makes the new issue a copy of `<id>`, linked "Copied from" it (both issues show it under Related), with attachments
+and subtasks if asked. Fields you pass (`--subject`, `--tracker-id`, `--fixed-version-id <sprint id>`, `--assignee`,
+`--cf`…) override the copied ones. Redmine also copies the watchers, who get the usual "issue added" email.
+
 ### "Who is X?" / "What is the id of project Y?"
 
 ```
