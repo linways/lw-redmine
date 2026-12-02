@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-02
+
 ### Added
 
-- **`issue adhoc`** — your per-sprint "Adhoc" issue (Support tracker, `Adhoc SprintNNN - Meetings, Support, …`) for
+- **`issue adhoc`** — your per-sprint "Adhoc" issue (Support tracker, `Adhoc SprintNNN (dates) - Meetings, Support, …`) for
   time that has no issue of its own: finds yours for the current sprint (the open sprint whose name-dates contain
   today), creates it when missing, and with `--spent 1h --note "QA meeting"` logs time on it. Shares its find/create
   rules with `lwcyl issue adhoc`.
@@ -17,6 +19,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Copy", so the new issue is linked "Copied from" the source (shows in both Related sections), without needing the
   "manage relations" permission. Fields given on the command line override the copied ones.
 - **`issue create --fixed-version-id <n>`** — target version (sprint) at create time.
+
+### Changed
+
+- **Current sprint uses Redmine's due date.** Redmine stores a sprint's end date (`due_date`, with the year); the start
+  exists only in the name. With a due date the range is exact, so an old open sprint with the same day/month (last
+  year's "Dec1 - Dec6") can no longer be picked; without one the previous name-only rule still applies. The Adhoc issue
+  title now carries the sprint's dates, since two sprints can share a number.
+
+### Fixed
+
+- **Piped output was cut at 65,536 bytes.** `process.exit()` right after a large write dropped what the pipe had not
+  taken yet, so a long issue (many journals) reached scripts and agents as unterminated JSON. Exit now waits for
+  stdout to drain; exit codes are unchanged.
 
 ## [0.2.0] — 2026-10-14
 
